@@ -2,8 +2,6 @@
 
 Turn selected Obsidian notes into noir newspapers. Write on textured paper in Live Preview, then switch to Reading view for a full newspaper layout. Your Markdown stays intact.
 
-[Инструкция на русском](./docs/README.ru.md)
-
 ![A note in Live Preview with a selected phrase, a typewritten quote and a torn paper edge between two articles](./docs/live-preview.jpg)
 
 *Live Preview with a fictional case file. The paper, fonts and other effects are part of the plugin. All the words come from the note.*
@@ -21,6 +19,8 @@ Only the notes you choose get this treatment. Other notes keep their usual appea
 - **Source mode** keeps the standard Markdown editor. Choose Live Preview to write on paper.
 
 Noir Press follows your current view. It never switches modes for you.
+
+![Two clippings in Reading view with a photograph, a circled time and a handwritten question](./docs/reading.jpg)
 
 ## Lay out an article
 
@@ -45,11 +45,17 @@ A horizontal rule starts a new clipping. Leave a blank line on either side so Ob
 I checked the signature twice. Both times it was mine.
 ```
 
-On wide screens, short articles flow through two columns in Reading view. In longer notes, individual long paragraphs can split into columns so Obsidian can load more text as you scroll. Tables and code blocks stay in one piece.
+In Reading view, short articles can flow through two columns in panes at least 760 pixels wide. Noir Press checks the layout once per window and keeps a single column if headings or columns render incorrectly. In longer notes, individual long paragraphs can split into columns so Obsidian can load more text as you scroll. Tables and code blocks stay in one piece.
+
+![A case file with numbered lists, bullets and tasks in different typefaces under each heading](./docs/lists.jpg)
+
+Try [The Third Blast](./docs/third-blast.md) with its [illustration](./docs/north-quay.png) in the same folder, or open [The Last Ferry](./docs/last-ferry.md) for a list-only example.
 
 Under **Settings → Noir Press**, choose Amber, Midnight or Monochrome paper, turn columns off or keep illustrations in color.
 
 ## Installation
+
+Open [Noir Press in the community directory](https://community.obsidian.md/plugins/noir-press), choose **Add to Obsidian**, then install and enable it.
 
 Requires Obsidian 1.15.1 or later. The same release targets desktop and mobile. The layout has been tested on desktop, including narrow panes. Physical iOS and Android devices have not been tested yet.
 
@@ -61,7 +67,7 @@ The plugin stores the paths of selected notes and display preferences in its own
 
 ## Development
 
-The unminified `main.js` is the plugin source. No package installation is needed. With Node.js 24, rebuild the stylesheet and run the tests from the repository root.
+The source lives in `src/`. Building copies the unminified plugin and generates the stylesheet from local fonts, textures and CSS. No dependencies or network access are required. With Node.js 24, run the following commands from the repository root.
 
 ```sh
 node src/build.cjs

@@ -1,0 +1,10 @@
+{
+  "name": "noir-press",
+  "version": "1.6.1",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node src/build.cjs",
+    "test": "node --test tests/*.test.cjs"
+  }
+}

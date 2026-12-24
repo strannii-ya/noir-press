@@ -125,7 +125,6 @@
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > .mod-footer::before {
   content:"";
   display:block;
-  column-span:all;
   height:14px;
   margin:0 0 clamp(14px,2.1cqi,23px);
   --np-rails:linear-gradient(to bottom,transparent 2px,var(--np-ink) 2px 6px,transparent 6px 9px,var(--np-ink) 9px 10px,transparent 10px);
@@ -197,9 +196,7 @@
 /* A native thematic break becomes the space between two torn sheets.
    Both surfaces use the same fixed desk, visible through the ragged edges. */
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-hr {
-  column-span:all;
   overflow:visible;
-  break-inside:avoid;
   padding:1.04em 0 1.15em;
   filter:drop-shadow(0 1.4px .3px #fff9) drop-shadow(0 -1px .7px #371c1245);
 }
@@ -223,32 +220,12 @@
   margin:1.55em 0 1.6em;
   transform:rotate(180deg);
 }
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p.np-lead,
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p.np-lead > p {
-  break-inside:avoid-column;
-}
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p.np-lead > p:not(.np-wide-text,.np-figure,.np-italic):not(:has(.internal-embed,br,code))::first-letter {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p.np-lead > p.np-drop-cap:not(.np-wide-text)::first-letter {
   float:left; font:900 3.6em/.82 var(--np-title); color:var(--np-red);
   margin:.025em .09em 0 0;
 }
 @container press (min-width: 760px) {
-  .np-reader.np-columns > .markdown-preview-view > .markdown-preview-sizer {
-    column-gap:var(--np-gap);
-    column-rule:1px solid var(--np-shade);
-  }
-  /* Only compact, fully mounted notes flow across blocks. */
-  .np-reader.np-columns.np-brief:not(.np-short) > .markdown-preview-view > .markdown-preview-sizer:has(> .mod-header):has(> .mod-footer) {
-    column-count:2;
-  }
-  .np-reader.np-columns > .markdown-preview-view > .markdown-preview-sizer > :is(
-    .markdown-preview-pusher,.mod-header,.mod-footer,.el-h1,.el-hr,.el-pre,.el-table,.el-div,.el-h1 + .el-p:has(> p.np-italic)
-  ) {column-span:all}
-  .np-reader.np-columns > .markdown-preview-view > .markdown-preview-sizer > :is(.el-h2,.el-h3,.el-h4) {break-after:avoid}
   .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-hr + .el-h2 > h2 {margin-top:0; border-top:0; padding-top:.05em}
-  .np-reader.np-columns > .markdown-preview-view > .markdown-preview-sizer > :is(.el-blockquote,.el-p:has(.image-embed)) {break-inside:avoid}
-  .np-reader.np-columns:not(.np-brief) > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-wide-text {
-    column-count:2; column-rule:1px solid var(--np-shade); column-gap:var(--np-gap);
-  }
 }
 @container press (max-width: 620px) {
 
@@ -261,7 +238,7 @@
   .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-h1 > h1 {font-size:clamp(20px,7.7cqi,28px)}
 }
 
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p:has(> p.np-figure) + .el-p > p.np-italic {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p.np-photo-row + .el-p > p.np-italic {
   font-size:.91em; margin:.4em 0; color:var(--np-muted);
 }
 .np-reader[data-np-paper="mono"] > .markdown-preview-view > .markdown-preview-sizer::before,
@@ -282,7 +259,6 @@
   --np-offset:0;
   --np-rule:1px solid var(--np-ink);
   --np-heading-align:left;
-  --np-indent:0;
   --np-size:1;
   --np-line:1.46;
   --np-space:.72em;
@@ -340,7 +316,6 @@
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-layout="1"],
 .markdown-source-view.is-live-preview > .np-editor > .cm-scroller > .cm-sizer > .cm-contentContainer > .cm-content > .cm-line[data-np-layout="1"] {
   --np-heading-align:center;
-  --np-indent:.95em;
   --np-rule:3px double var(--np-ink);
 }
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-layout="2"],
@@ -364,8 +339,10 @@
   font-family:var(--np-section-font);
   line-height:var(--np-line);
 }
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p:not(:has(> p.np-figure,> p.np-italic)) + .el-p[data-np-layout] > p:not(.np-figure,.np-italic,.np-wide-text) {
-  text-indent:var(--np-indent);
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p.np-prose + .el-p.np-prose[data-np-layout="1"]:not(.np-lead) > p:not(.np-wide-text)::before {
+  content:"";
+  display:inline-block;
+  width:.95em;
 }
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-h1[data-np-type="1"] > h1 {
   font:700 clamp(28px,5.6cqi,var(--np-head-size))/1.18 var(--np-narrow);
@@ -426,7 +403,6 @@
   padding-inline-start:0;
 }
 @container press (min-width: 760px) {
-  .np-reader.np-columns > .markdown-preview-view > .markdown-preview-sizer > :is(.el-h5,.el-h6) {break-after:avoid}
   .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p[data-np-layout="2"] > p:not(.np-figure,.np-italic) {
     text-align:justify;
     text-align-last:start;

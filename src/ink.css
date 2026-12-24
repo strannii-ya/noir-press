@@ -21,7 +21,8 @@
   font:600 1.33em/.95 "NP Caveat","Segoe Print",cursive;
   word-spacing:.025em;
 }
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-p,.el-ul,.el-ol,.el-blockquote) > :is(p,ol,ul,blockquote) del:not(.internal-embed *) {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-p,.el-ul,.el-ol,.el-blockquote) > :is(p,ol,ul,blockquote) del:not(.internal-embed *),
+.markdown-source-view.is-live-preview > .np-editor .cm-content .cm-strikethrough {
   -webkit-box-decoration-break:clone;
   box-decoration-break:clone;
   text-decoration:none;
@@ -40,7 +41,7 @@
      hit targets intact. Slightly off-register short clippings only. */
   .np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > [data-np-tilt="l"] {--np-lean:-.29deg}
   .np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > [data-np-tilt="r"] {--np-lean:.25deg}
-  .np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > [data-np-tilt] > :is(h1,h2,h3,h4,h5,h6,blockquote,p,ul,ol):not(:has(.markdown-embed,.callout,iframe,video)) {
+  .np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > [data-np-tilt] > :is(h1,h2,h3,h4,h5,h6,blockquote,p,ul,ol) {
     rotate:var(--np-lean);
   }
 }
@@ -76,12 +77,12 @@
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-print]:is(.el-p,.el-ul,.el-ol) > :is(p:not(.np-figure,.np-italic),ul,ol) {
   letter-spacing:var(--np-tracking);
 }
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote[data-np-print="1"] > blockquote:not(.callout):not(:has(> .callout)) {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote[data-np-print="1"].np-quote > blockquote:not(.callout) {
   border-inline-start:2px solid color-mix(in srgb,var(--np-red) 66%,transparent);
   background-color:color-mix(in srgb,var(--np-page) 75%,white);
   font-size:.94em;
 }
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote[data-np-print="2"] > blockquote:not(.callout):not(:has(> .callout)) {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote[data-np-print="2"].np-quote > blockquote:not(.callout) {
   background-color:color-mix(in srgb,var(--np-page) 47%,white);
   border-block:1px dashed var(--np-shade);
   letter-spacing:.012em;

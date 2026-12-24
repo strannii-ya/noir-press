@@ -1,12 +1,10 @@
 "use strict";
 
-const { Plugin, MarkdownView, TFile, TFolder, Notice, PluginSettingTab, getLanguage, setTooltip } = require("obsidian");
+const { Plugin, MarkdownView, TFile, TFolder, Notice, PluginSettingTab, setTooltip } = require("obsidian");
 
 const defaults = { paper: "amber", columns: true, pictures: true };
-const ruUI = /^ru\b/i.test(getLanguage());
-const t = (ru, en) => ruUI ? ru : en;
-const onLabel = t("Оформить как газету", "Show as newspaper");
-const offLabel = t("Убрать газетное оформление", "Remove newspaper layout");
+const onLabel = "Show as newspaper";
+const offLabel = "Remove newspaper layout";
 
 // BEGIN SECTION PLAN
 function inkHash(key) {
@@ -252,7 +250,14 @@ function decorateParagraphs(page, seed, wide) {
             only?.classList.contains("image-embed") ? only : null;
         p.classList.toggle("np-italic",italic);
         p.classList.toggle("np-figure",!!single);
-        p.classList.toggle("np-wide-text",wide && p.textContent.length >= 330 && !p.querySelector("img,.internal-embed,code,br"));
+        const prose = !italic && !single && !images.length;
+        const simple = prose && !p.querySelector("img,.internal-embed,code,br");
+        p.classList.toggle("np-wide-text",wide && simple && p.textContent.length >= 330);
+        p.classList.toggle("np-drop-cap",simple && p.parentElement.classList.contains("np-lead"));
+        p.parentElement.classList.toggle("np-italic-row",italic);
+        p.parentElement.classList.toggle("np-photo-row",!!single);
+        p.parentElement.classList.toggle("np-prose",prose);
+        p.parentElement.classList.toggle("np-illustrated",!!images.length || !!p.querySelector(".image-embed"));
         // The small change in density is confined to short text-only runs.
         const plain = !p.firstElementChild && p.textContent.length >= 45 && p.textContent.length < 330;
         p.classList.toggle("np-faded",plain && inkHash(ink+"/fade/"+p.textContent)%100 < 8);
@@ -272,6 +277,7 @@ function decorateParagraphs(page, seed, wide) {
         const next = single && rows.get(block.nextElementSibling)?.single;
         const film = count > 1 ? "row" : prev ? (next ? "middle" : "end") : next ? "start" : null;
         setMark(p,"npFilm",film);
+        block.classList.toggle("np-film-row",!!film);
         let mount = null;
         if (single && !film) {
             const key = single.getAttribute?.("src") || single.getAttribute?.("alt") || "";
@@ -280,6 +286,87 @@ function decorateParagraphs(page, seed, wide) {
         }
         setMark(p,"npMount",mount);
     }
+}
+
+// Inspect only native blocks already being painted. A change to a nested
+// widget should never force selector invalidation across the whole vault.
+function markMaterial(block) {
+    const classes = block.classList;
+    const list = classes.contains("el-ol") || classes.contains("el-ul");
+    classes.toggle("np-short-list",list && !block.querySelector("li:nth-child(6)"));
+    classes.toggle("np-plain-list",classes.contains("el-ol") && !block.querySelector(":scope > ol > .task-list-item"));
+    classes.toggle("np-quote",classes.contains("el-blockquote") && !block.querySelector(":scope > blockquote > .callout"));
+    classes.toggle("np-table",(classes.contains("el-table") || classes.contains("el-div")) && !!block.querySelector(":scope > table"));
+}
+
+// Some WebViews accept multicolumn declarations but do not lay out a
+// full-width headline followed by two balanced columns. Test real geometry
+// once per window in isolation. If the test fails, keep the single flow.
+const columnLayouts = new WeakMap();
+function columnSheet(doc) {
+    const win = doc.defaultView;
+    if (!doc.body || !win.CSSStyleSheet?.prototype.replaceSync || !doc.adoptedStyleSheets ||
+        !win.CSS?.supports?.("(container-type:inline-size) and (width:1cqi) and (column-span:all) and (break-inside:avoid-column) and (break-after:avoid)")) return null;
+    const host = doc.createElement("div");
+    try {
+        const shadow = host.attachShadow({mode:"closed"});
+        const sheet = new win.CSSStyleSheet();
+        sheet.replaceSync(`
+            :host { position:fixed; top:0; left:0; visibility:hidden; pointer-events:none; }
+            section { width:100px; column-count:2; column-gap:4px; column-rule:1px solid; }
+            div { height:4px; break-inside:avoid-column; }
+            div:first-child { column-span:all; }
+        `);
+        shadow.adoptedStyleSheets = [sheet];
+        const page = shadow.appendChild(doc.createElement("section"));
+        const [title, left, right] = Array.from({length:3}, () => page.appendChild(doc.createElement("div")));
+        doc.body.appendChild(host);
+        if (title.offsetWidth !== 100 || left.offsetWidth !== 48 || right.offsetWidth !== 48 ||
+            left.offsetTop !== right.offsetTop || left.offsetTop <= title.offsetTop ||
+            Math.abs(left.offsetLeft - right.offsetLeft) !== 52) return null;
+        shadow.adoptedStyleSheets = [];
+        sheet.replaceSync(`
+            @container press (min-width: 760px) {
+              .np-reader.np-columns.np-brief:not(.np-short) > .markdown-preview-view > .markdown-preview-sizer.np-complete,
+              .np-reader.np-columns:not(.np-brief) > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-wide-text {
+                column-count:2;
+                column-gap:var(--np-gap);
+                column-rule:1px solid var(--np-shade);
+              }
+              .np-reader.np-columns.np-brief > .markdown-preview-view > .markdown-preview-sizer::before,
+              .np-reader.np-columns.np-brief > .markdown-preview-view > .markdown-preview-sizer > :is(
+                .markdown-preview-pusher,.mod-header,.mod-footer,.el-h1,.el-hr,.el-pre,.el-table,.el-div,.el-h1 + .el-p.np-italic-row
+              ) {column-span:all}
+              .np-reader.np-columns.np-brief > .markdown-preview-view > .markdown-preview-sizer > :is(.el-h2,.el-h3,.el-h4,.el-h5,.el-h6) {break-after:avoid}
+              .np-reader.np-columns.np-brief > .markdown-preview-view > .markdown-preview-sizer > :is(.el-blockquote,.np-illustrated,.np-short-list,.np-lead,.el-hr),
+              .np-reader.np-columns.np-brief > .markdown-preview-view > .markdown-preview-sizer > .np-lead > p {break-inside:avoid-column}
+            }
+        `);
+        return sheet;
+    } catch {
+        // A window can disappear while a secondary pane is being moved.
+        return null;
+    } finally {
+        host.remove();
+    }
+}
+
+// Only selected Reading panes with the option enabled share the sheet.
+// Do not keep a window alive, or remove styles owned by other plugins.
+function bindColumns(state, doc) {
+    if (state.columnDoc === doc) return;
+    if (state.columnDoc) {
+        const old = state.columnDoc;
+        const layout = columnLayouts.get(old);
+        if (--layout.users === 0 && layout.sheet) {
+            old.adoptedStyleSheets = old.adoptedStyleSheets.filter(sheet => sheet !== layout.sheet);
+        }
+    }
+    state.columnDoc = doc;
+    if (!doc) return;
+    if (!columnLayouts.has(doc)) columnLayouts.set(doc,{sheet:columnSheet(doc),users:0});
+    const layout = columnLayouts.get(doc);
+    if (++layout.users === 1 && layout.sheet) doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, layout.sheet];
 }
 
 function readSettings(saved) {
@@ -416,13 +503,13 @@ function pressEditorExtension(plugin) {
 class PressSettings extends PluginSettingTab {
     getSettingDefinitions() {
         return [
-            { name: t("Бумага", "Newsprint"), control: {type:"dropdown", key:"paper", defaultValue:"amber",
-                options:{amber:t("Янтарная", "Amber"), midnight:t("Полночная", "Midnight"), mono:t("Чёрно-белая", "Monochrome")}}},
-            { name: t("Газетные колонки", "Newspaper columns"),
-              desc: t("Две колонки в режиме чтения на широких страницах. В редакторе всегда одна колонка.", "Use two columns in wide Reading panes. Live Preview always uses a single column."),
+            { name: "Newsprint", control: {type:"dropdown", key:"paper", defaultValue:"amber",
+                options:{amber:"Amber", midnight:"Midnight", mono:"Monochrome"}}},
+            { name: "Newspaper columns",
+              desc: "Use two columns in wide Reading panes. Live Preview always uses a single column.",
               control: {type:"toggle", key:"columns", defaultValue:true}},
-            { name: t("Монохромные иллюстрации", "Monochrome illustrations"),
-              desc: t("Меняет только отображение картинок в газете.", "Only changes how pictures appear in a newspaper."),
+            { name: "Monochrome illustrations",
+              desc: "Only changes how pictures appear in a newspaper.",
               control: {type:"toggle", key:"pictures", defaultValue:true}}
         ];
     }
@@ -452,7 +539,7 @@ class NoirPress extends Plugin {
         if (this.registerEditorExtension) this.registerEditorExtension(pressEditorExtension(this));
         this.addSettingTab(new PressSettings(this.app, this));
         this.addCommand({
-            id: "toggle-newspaper", name: t("Переключить газету для этой заметки", "Toggle newspaper for this note"),
+            id: "toggle-newspaper", name: "Toggle newspaper for this note",
             icon:"newspaper",
             checkCallback: checking => {
                 const view = this.app.workspace.getActiveViewOfType(MarkdownView);
@@ -487,7 +574,7 @@ class NoirPress extends Plugin {
             files: [...this.files].sort()
         };
         this.writes = this.writes.then(() => this.saveData(snapshot)).catch(() => {
-            new Notice(t("Noir Press не смог сохранить выбор заметок и настройки.", "Noir Press could not save note selections and settings."));
+            new Notice("Noir Press could not save note selections and settings.");
         });
         return this.writes;
     }
@@ -550,6 +637,7 @@ class NoirPress extends Plugin {
             state.loading = false;
             return;
         }
+        bindColumns(state,this.settings.columns ? root.ownerDocument : null);
         if (!state.root) {
             state.root = root;
             const Observer = root.ownerDocument.defaultView.MutationObserver;
@@ -631,6 +719,7 @@ class NoirPress extends Plugin {
             plan = sectionPlan(headings);
         }
         const header = page.querySelector(":scope > .mod-header");
+        page.classList.toggle("np-complete",!!header && !!page.querySelector(":scope > .mod-footer"));
         let wear = paperWear(state.wearSeed,0);
         if (header) decoratePaper(header,wear);
         setMark(page,"npFirst",wear.stock);
@@ -653,7 +742,10 @@ class NoirPress extends Plugin {
             }
             if (divider) decoratePaper(block,wear);
             else if (block.dataset.npStock) decoratePaper(block,null);
-            setMark(block,"npTilt",!divider && state.root.classList.contains("np-brief") ? wear.tilt : null);
+            markMaterial(block);
+            const tilt = wear.tilt && !divider && state.root.classList.contains("np-brief")
+                && !block.querySelector(".markdown-embed,.callout,iframe,video");
+            setMark(block,"npTilt",tilt ? wear.tilt : null);
             if (!cached) current = sectionAt(plan, index);
             else if (Number.isInteger(line) && line >= 0) current = sectionAt(plan, line);
             else if (divider) {
@@ -681,6 +773,7 @@ class NoirPress extends Plugin {
     }
 
     clear(state) {
+        bindColumns(state,null);
         state.observer?.disconnect();
         state.resize?.disconnect();
         if (state.frame) state.root.ownerDocument.defaultView.cancelAnimationFrame(state.frame);
@@ -690,6 +783,7 @@ class NoirPress extends Plugin {
             delete state.root.dataset.npPaper;
             const page = state.root.querySelector(":scope > .markdown-preview-view > .markdown-preview-sizer");
             if (page) {
+                page.classList.remove("np-complete");
                 delete page.dataset.npFirst;
                 page.style?.removeProperty("--np-wash");
                 for (const el of page.querySelectorAll("[data-np-accent],[data-np-film],[data-np-mount]")) {
@@ -701,9 +795,11 @@ class NoirPress extends Plugin {
             if (page) for (const block of page.children) {
                 if (block.dataset.npType !== undefined) decorateBlock(block, null);
                 if (block.dataset.npStock || block.dataset.npCup || block.dataset.npTear || block.dataset.npPatina) decoratePaper(block, null);
+                block.classList.remove("np-film-row","np-photo-row","np-italic-row","np-prose","np-illustrated",
+                    "np-short-list","np-plain-list","np-quote","np-table");
                 delete block.dataset.npTilt;
             }
-            for (const c of ["np-wide-text", "np-italic", "np-figure", "np-lead", "np-faded"]) {
+            for (const c of ["np-wide-text", "np-italic", "np-figure", "np-lead", "np-faded", "np-drop-cap"]) {
                 state.root.querySelectorAll("." + c).forEach(p => p.classList.remove(c));
             }
         }

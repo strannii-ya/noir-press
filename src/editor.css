@@ -154,13 +154,16 @@
   color:var(--np-ink);
 }
 .markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.hr[contenteditable="false"] {
-  /* Obsidian forces paint containment on widgets. Only the horizontal
-     rule needs to cross the sheet margins, with no change to its hitbox. */
-  contain:none !important;
+  /* Give the non-editable widget room for the whole cut while preserving
+     the editor's paint containment and its editable line width. */
+  position:relative;
+  left:calc(-1 * var(--np-inset));
+  width:calc(100% + var(--np-inset) * 2);
+  max-width:none;
 }
 .markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.hr > hr {
-  width:calc(100% + var(--np-inset) * 2);
-  margin:0 calc(-1 * var(--np-inset));
+  width:100%;
+  margin:0;
   max-width:none;
   height:1.5em;
   padding:0;
@@ -182,10 +185,6 @@
   border-radius:0;
   padding:3px;
   border:1px solid var(--np-ink);
-}
-.markdown-source-view.is-live-preview > .np-editor .cm-content .cm-strikethrough {
-  text-decoration-color:var(--np-ballpoint);
-  text-decoration-style:double;
 }
 .markdown-source-view.is-live-preview > .np-editor .cm-cursor {
   border-left-color:var(--np-red);

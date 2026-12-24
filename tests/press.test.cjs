@@ -207,7 +207,7 @@ test("Selected notes open and reopen in the mode chosen by Obsidian", async () =
     assert.equal(b.active,false);
 });
 test("Both panes agree and a rebuilt header never receives generated text", async () => {
-    const file = new TFile("same.md","Текст"), a = new MarkdownView(file), b = new MarkdownView(file);
+    const file = new TFile("same.md","Text"), a = new MarkdownView(file), b = new MarkdownView(file);
     const {plugin,metadataCache} = await setup({views:[a,b]});
     a.button.click();
     assert.ok(a.active && b.active);
@@ -246,7 +246,7 @@ test("Modified settings and the per-file opt-in survive persistence and reload, 
     await plugin.tab.setControlValue("paper","mono");
     await plugin.tab.setControlValue("pictures",false);
     await plugin.tab.setControlValue("columns",false);
-    await plugin.tab.setControlValue("title","Местные новости");
+    await plugin.tab.setControlValue("title","Local news");
     await plugin.tab.setControlValue("language","ru");
     await plugin.tab.setControlValue("files",["right/a.md"]);
     assert.equal(writes.length,3);
@@ -284,9 +284,9 @@ function checkNote(view) {
 }
 for (const [label,blocks] of [
     ["empty note",[]],
-    ["note without a heading",[["p","Сначала дождь."],["p","Потом шаги."]]],
-    ["document with an author heading and quotation",[["h1","Последний паром"],["p","У причала."],["blockquote","Слышите?"]]],
-    ["long paragraph",[["p","Шаги на мостовой. ".repeat(260)]]],
+    ["note without a heading",[["p","First, rain."],["p","Then footsteps."]]],
+    ["document with an author heading and quotation",[["h1","The last ferry"],["p","At the pier."],["blockquote","Do you hear that?"]]],
+    ["long paragraph",[["p","Footsteps on the cobblestones. ".repeat(260)]]],
 ]) test(label + " uses only the document’s own words across toggles, settings, reload, and cleanup",async () => {
     const file = new TFile("Filename should never be injected.md",blocks.map(([tag,text]) => (
         (tag === "h1" ? "# " : tag === "blockquote" ? "> " : "") + text
@@ -388,13 +388,14 @@ test("Open and selected note keeps its state when renamed; a different new file 
     assert.equal(a.button.attrs["aria-pressed"],"false");
     assert.equal(plugin.files.size,0);
 });
-test("Localized commands stay confined to the toolbar, outside of the rendered page", async () => {
+test("Commands and tooltips stay in English in a non-English vault and never appear on the page", async () => {
     const {plugin,views:[a]} = await setup({locale:"ru-RU",initial:{title:"Ignore me"}});
-    assert.match(plugin.command.name,/газет/i);
-    assert.match(a.button.title,/газет/i);
+    assert.equal(plugin.command.name,"Toggle newspaper for this note");
+    assert.equal(a.button.title,"Show as newspaper");
     assert.ok(!a.previewMode.containerEl.contains(a.button));
     const unchanged = checkNote(a);
     a.button.click();
+    assert.equal(a.button.title,"Remove newspaper layout");
     unchanged();
 });
 test("Generated CSS content is limited to decoration and contains no captions, words, numbers, or attributes", () => {
@@ -436,7 +437,7 @@ test("The toolbar has a single toggle and holding Shift never triggers a differe
     assert.equal(plugin.files.size,0);
 });
 test("A mixed image paragraph and a single emphasis inside prose are never classified as standalone figures or captions",async () => {
-    const a=new MarkdownView(new TFile("a.md","слово *курсив* и картинка"),"preview");
+    const a=new MarkdownView(new TFile("a.md","a word in *italics* and an image"),"preview");
     const p=a.page.appendChild(new ElementStub("el-p")).appendChild(new ElementStub());
     p.childNodes=[{},{}];
     p.firstElementChild=new ElementStub("image-embed");
@@ -486,16 +487,16 @@ test("The section plan adds no introduction for a note with no headings or prose
     const {sectionPlan} = await setup({views:[]});
     assert.deepEqual(assertPlan(sectionPlan([]),[]),[]);
     for (const line of [0,1,7,56]) {
-        const input = [heading("Заметка",2,line)];
+        const input = [heading("Note",2,line)];
         assertPlan(sectionPlan(input),input);
     }
 });
 test("A mixed hierarchy keeps source order, valid style indices, and distinct neighboring typefaces",async () => {
     const {sectionPlan} = await setup({views:[]});
     const headings = [
-        heading("Вечер",1,0),heading("Свидетели",2,4),heading("Почтальон",3,6),
-        heading("Ключ",6,9),heading("Следы",2,12),heading("Утро",1,19),
-        heading("Лодочная станция",4,20),heading("Сводка № 2",5,26)
+        heading("Evening",1,0),heading("Witnesses",2,4),heading("Mail carrier",3,6),
+        heading("Key",6,9),heading("Footprints",2,12),heading("Morning",1,19),
+        heading("Boathouse",4,20),heading("Report No. 2",5,26)
     ];
     const before = structuredClone(headings);
     const plan = assertPlan(sectionPlan(headings),headings);
@@ -505,20 +506,20 @@ test("A mixed hierarchy keeps source order, valid style indices, and distinct ne
 test("Repeated identical heading text at the same or different levels does not merge sections or repeat adjacent typefaces",async () => {
     const {sectionPlan} = await setup({views:[]});
     for (const mixed of [false,true]) {
-        const headings = Array.from({length:60},(_,i) => heading("Свидетели",mixed ? i%6+1 : 2,3*i+1));
+        const headings = Array.from({length:60},(_,i) => heading("Witnesses",mixed ? i%6+1 : 2,3*i+1));
         const first = assertPlan(sectionPlan(headings),headings);
         assert.deepEqual(plain(sectionPlan(structuredClone(headings))),first);
     }
 });
 test("Reflowing body text only moves source line numbers and preserves all section choices, even across a reload",async () => {
-    const file = new TFile("a.md","## План\n\nТекст.\n\n### Поезд\n\nПлатформа.\n\n## План");
-    file.headings = [heading("План",2,0),heading("Поезд",3,4),heading("План",2,8)];
+    const file = new TFile("a.md","## Plan\n\nText.\n\n### Train\n\nPlatform.\n\n## Plan");
+    file.headings = [heading("Plan",2,0),heading("Train",3,4),heading("Plan",2,8)];
     const {sectionPlan,metadataCache,plugin,writes} = await setup({views:[new MarkdownView(file,"preview")]});
     const getHeadings = () => metadataCache.getFileCache(file).headings;
     const before = assertPlan(sectionPlan(getHeadings()),getHeadings());
     plugin.command.checkCallback(false);
-    file.content = "Начало.\n\n## План\n\nНовый\nтекст.\n\n### Поезд\n\nПлатформа.\n\nПоезд задержан.\n\n## План";
-    file.headings = [heading("План",2,2),heading("Поезд",3,7),heading("План",2,13)];
+    file.content = "Beginning.\n\n## Plan\n\nNew\ntext.\n\n### Train\n\nPlatform.\n\nThe train is late.\n\n## Plan";
+    file.headings = [heading("Plan",2,2),heading("Train",3,7),heading("Plan",2,13)];
     metadataCache.emit("changed",file,file.content,metadataCache.getFileCache(file));
     const after = assertPlan(sectionPlan(getHeadings()),getHeadings());
     assert.deepEqual(styleKeys(after),styleKeys(before));
@@ -563,14 +564,14 @@ function checkBlock(block,item) {
     assert.equal(block.dataset.npBody,String(item.body));
 }
 test("Virtualized note starts inside the second of several same-named sections, then recycles the paragraph as introductory text",async () => {
-    const file=new TFile("a.md","Пролог\n\n## Место\n\nВокзал\n\n## Место\n\nПорт\n\n## Место\n\nМост");
-    file.headings = [heading("Место",2,2),heading("Место",2,6),heading("Место",2,10)];
+    const file=new TFile("a.md","Prologue\n\n## Location\n\nStation\n\n## Location\n\nHarbor\n\n## Location\n\nBridge");
+    file.headings = [heading("Location",2,2),heading("Location",2,6),heading("Location",2,10)];
     const view=new MarkdownView(file,"preview");
     const {plugin,sectionPlan}=await setup({views:[view],initial:{files:[file.path]}});
     const plan=sectionPlan(file.headings);
-    const para=renderedBlock(view.page,"p","Порт");
-    const next=renderedBlock(view.page,"h2","Место");
-    const tail=renderedBlock(view.page,"p","Мост");
+    const para=renderedBlock(view.page,"p","Harbor");
+    const next=renderedBlock(view.page,"h2","Location");
+    const tail=renderedBlock(view.page,"p","Bridge");
     const location=bindLocation(plugin,para,file,8);
     const headingCtx=bindLocation(plugin,next.firstElementChild,file,10);
     const unchanged=checkNote(view);
@@ -582,22 +583,22 @@ test("Virtualized note starts inside the second of several same-named sections, 
     unchanged();
     next.remove(); tail.remove();
     location.line=0;
-    para.firstElementChild.textContent="Пролог";
+    para.firstElementChild.textContent="Prologue";
     plugin.styleSections(view.page,plugin.views.get(view));
     checkBlock(para,null);
     location.line=4;
-    para.firstElementChild.textContent="Вокзал";
+    para.firstElementChild.textContent="Station";
     view.previewMode.containerEl.watcher.refresh();
     checkBlock(para,plan[0]);
     view.button.click();
     checkBlock(para,null);
 });
 test("Folding a parent with nested duplicate headings never restyles later sections, including after expansion",async () => {
-    const file=new TFile("b.md","## Адрес\n\n### Улика\n\nЛист\n\n### Улика\n\nКлюч\n\n## Адрес\n\nДвор");
-    file.headings=[heading("Адрес",2,0),heading("Улика",3,2),heading("Улика",3,6),heading("Адрес",2,10)];
+    const file=new TFile("b.md","## Address\n\n### Clue\n\nSheet of paper\n\n### Clue\n\nKey\n\n## Address\n\nCourtyard");
+    file.headings=[heading("Address",2,0),heading("Clue",3,2),heading("Clue",3,6),heading("Address",2,10)];
     const view=new MarkdownView(file,"preview");
     const {plugin,sectionPlan}=await setup({views:[view]});
-    const blocks=[["h2","Адрес"],["h3","Улика"],["p","Лист"],["h3","Улика"],["p","Ключ"],["h2","Адрес"],["p","Двор"]]
+    const blocks=[["h2","Address"],["h3","Clue"],["p","Sheet of paper"],["h3","Clue"],["p","Key"],["h2","Address"],["p","Courtyard"]]
         .map(([tag,text],i)=>{
             const block=renderedBlock(view.page,tag,text);
             bindLocation(plugin,block,file,i*2);
@@ -621,19 +622,19 @@ test("Folding a parent with nested duplicate headings never restyles later secti
     for (const b of blocks) checkBlock(b,null);
 });
 test("Before indexing, only top-level headings define sections, then a foreign postprocessor context cannot override the local cached section",async () => {
-    const file=new TFile("c.md","Вступление\n\n# Огни\n\n![[Другая]]\n\nФонарь\n\n# Огни\n\nТень");
+    const file=new TFile("c.md","Introduction\n\n# Lights\n\n![[Other note]]\n\nStreetlight\n\n# Lights\n\nShadow");
     const view=new MarkdownView(file,"preview");
-    const intro=renderedBlock(view.page,"p","Вступление");
-    const first=renderedBlock(view.page,"h1","Огни");
+    const intro=renderedBlock(view.page,"p","Introduction");
+    const first=renderedBlock(view.page,"h1","Lights");
     const embed=renderedBlock(view.page,"p","");
-    const nested=renderedBlock(embed.firstElementChild,"h2","Чужой заголовок");
-    const prose=renderedBlock(view.page,"p","Фонарь");
-    const second=renderedBlock(view.page,"h1","Огни");
-    const tail=renderedBlock(view.page,"p","Тень");
+    const nested=renderedBlock(embed.firstElementChild,"h2","Embedded heading");
+    const prose=renderedBlock(view.page,"p","Streetlight");
+    const second=renderedBlock(view.page,"h1","Lights");
+    const tail=renderedBlock(view.page,"p","Shadow");
     const unchanged=checkNote(view);
     const {plugin,sectionPlan,metadataCache}=await setup({views:[view]});
-    const foreign=bindLocation(plugin,prose,new TFile("Другая.md"),10);
-    const headings=[heading("Огни",1,2),heading("Огни",1,8)];
+    const foreign=bindLocation(plugin,prose,new TFile("Other note.md"),10);
+    const headings=[heading("Lights",1,2),heading("Lights",1,8)];
     const plan=sectionPlan(headings);
     const check=()=>{
         checkBlock(intro,null);
@@ -699,8 +700,8 @@ async function renderClippings(parts,mode) {
 for (const mode of ["source lines","cached pane","DOM only"]) {
     test(mode + ": each top-level horizontal rule starts a new clipping even without any headings",async () => {
         const {view,blocks,unchanged,refresh}=await renderClippings([
-            ["p","До первого рейса."],["hr"],["p","Порт."],["p","Волна."],["hr"],
-            ["p","Вокзал."],["p","Часы."],["hr"],["p","Переулок."],["p","Шаги."]
+            ["p","Before the first ferry."],["hr"],["p","Harbor."],["p","Wave."],["hr"],
+            ["p","Station."],["p","Clock."],["hr"],["p","Alley."],["p","Footsteps."]
         ],mode);
         const first=blocks[0];
         const check=()=>{
@@ -729,8 +730,8 @@ for (const mode of ["source lines","cached pane","DOM only"]) {
     });
     test(mode + ": a heading immediately after a horizontal rule and its paragraphs form a single distinct clipping",async () => {
         const {view,blocks,unchanged,refresh}=await renderClippings([
-            ["h2","Показания"],["p","Смотритель."],["hr"],["h2","Показания"],["p","Сосед."],
-            ["p","Сверка."],["hr"],["h2","Показания"],["p","Кассир."]
+            ["h2","Statements"],["p","Caretaker."],["hr"],["h2","Statements"],["p","Neighbor."],
+            ["p","Cross-check."],["hr"],["h2","Statements"],["p","Cashier."]
         ],mode);
         const check=()=>{
             assertNewClipping(blocks[1],blocks[3]);
@@ -761,8 +762,8 @@ for (const mode of ["source lines","cached pane","DOM only"]) {
 test("A heading elsewhere in the note never suppresses a plain-text clipping between two rules, or the following heading",async () => {
     for (const mode of ["source lines","cached pane","DOM only"]) {
         const {blocks,unchanged,refresh}=await renderClippings([
-            ["h2","Почта"],["p","Письмо."],["hr"],["p","Первый штемпель."],
-            ["p","Второй штемпель."],["hr"],["h2","Поезд"],["p","Платформа."]
+            ["h2","Post office"],["p","Letter."],["hr"],["p","First postmark."],
+            ["p","Second postmark."],["hr"],["h2","Train"],["p","Platform."]
         ],mode);
         const verify=()=>{
             assert.deepEqual(clippingStyle(blocks[0]),clippingStyle(blocks[1]));
@@ -780,14 +781,14 @@ test("A heading elsewhere in the note never suppresses a plain-text clipping bet
 });
 test("Body font choices cover all five faces, and sliding windows of three contain serif and sans serif even with nested headings",async () => {
     const {sectionPlan}=await setup({views:[]});
-    const headings=Array.from({length:200},(_,i)=>heading("Сводка № "+(i+1),[1,2,2,3,4,2,3,3][i%8],i*4));
+    const headings=Array.from({length:200},(_,i)=>heading("Report No. "+(i+1),[1,2,2,3,4,2,3,3][i%8],i*4));
     const plan=assertPlan(sectionPlan(headings),headings);
     assert.deepEqual([...new Set(plan.map(s=>s.body))].sort(),[0,1,2,3,4]);
 });
 test("A section keeps one body face for all its blocks through a prose edit, a reload, and a fresh opt-in",async () => {
-    const parts=[["h2","Порт"],["p","Письмо."],["blockquote","На рассвете."],["h2","Поезд"],["p","Билет."],["ul","Перрон."],["h2","Двор"],["p","Окно."],["p","Тень."]];
+    const parts=[["h2","Harbor"],["p","Letter."],["blockquote","At dawn."],["h2","Train"],["p","Ticket."],["ul","Platform."],["h2","Courtyard"],["p","Window."],["p","Shadow."]];
     const file=new TFile("morning.md",parts.map(([tag,text])=>({h2:"## ",blockquote:"> ",ul:"- "}[tag] ?? "")+text).join("\n\n"));
-    file.headings=[heading("Порт",2,0),heading("Поезд",2,6),heading("Двор",2,12)];
+    file.headings=[heading("Harbor",2,0),heading("Train",2,6),heading("Courtyard",2,12)];
     const view=new MarkdownView(file,"preview");
     const blocks=parts.map(([tag,text])=>renderedBlock(view.page,tag,text));
     const {plugin,sectionPlan,metadataCache,writes}=await setup({views:[view]});
@@ -799,9 +800,9 @@ test("A section keeps one body face for all its blocks through a prose edit, a r
     };
     view.button.click();
     check();
-    file.content=file.content.replace("Письмо.","Найденное письмо.\nОбратного адреса нет.");
-    blocks[1].firstElementChild.textContent="Найденное письмо.\nОбратного адреса нет.";
-    file.headings=[heading("Порт",2,0),heading("Поезд",2,7),heading("Двор",2,13)];
+    file.content=file.content.replace("Letter.","A letter turned up.\nNo return address.");
+    blocks[1].firstElementChild.textContent="A letter turned up.\nNo return address.";
+    file.headings=[heading("Harbor",2,0),heading("Train",2,7),heading("Courtyard",2,13)];
     for (const ctx of contexts.slice(2)) ctx.line++;
     metadataCache.emit("changed",file,file.content,metadataCache.getFileCache(file));
     check();
@@ -834,7 +835,7 @@ test("Cup rings and torn edges occur infrequently and never share the same side 
     const count=5000;
     let cups=0,tears=0;
     for (let i=0;i<count;i++) {
-        const wear=paperWear("Вечерние заметки.md",i);
+        const wear=paperWear("Evening notes.md",i);
         verifyWear(wear);
         if (wear.cup) cups++;
         if (wear.tear) tears++;
@@ -845,18 +846,18 @@ test("Cup rings and torn edges occur infrequently and never share the same side 
 });
 test("A clipping retains the same wear when visited out of order or after a fresh plugin load",async () => {
     const first=await setup({views:[]});
-    const seed="Набережная/Дело № 17.md";
+    const seed="Waterfront/Case No. 17.md";
     const expected=Array.from({length:150},(_,i)=>plain(first.paperWear(seed,i)));
     first.plugin.onunload();
     const next=await setup({views:[]});
     for (let i=expected.length-1;i>=0;i--) {
-        next.paperWear("Другое дело.md",i);
+        next.paperWear("Another case.md",i);
         assert.deepEqual(plain(next.paperWear(seed,i)),expected[i]);
     }
 });
 test("Wear decorates clipping boundaries only, never contributes text, and clears from the header and rules on disable",async () => {
-    const parts=[["p","Запись в журнале."]];
-    for (let i=1;i<=80;i++) parts.push(["hr"],["p","Заметка "+i+"."],["p","Темнело."]);
+    const parts=[["p","Log entry."]];
+    for (let i=1;i<=80;i++) parts.push(["hr"],["p","Note "+i+"."],["p","Dusk fell."]);
     const {view,blocks,unchanged,refresh}=await renderClippings(parts,"source lines");
     const edges=[view.header,...blocks.filter(b=>b.classes.has("el-hr"))];
     const inspect=()=>{
@@ -889,7 +890,7 @@ test("Wear decorates clipping boundaries only, never contributes text, and clear
     unchanged();
 });
 test("List-only documents keep the heading's font, ink and size across edits, nested folds and reloading",async()=>{
-    const parts=[["h2","Порт"],["ul","Первый"],["ol","Второй"],["h3","Касса"],["ul","Ключ"],["ol","Кассир"],["h2","Порт"],["ul","Утро"],["ol","Письмо"]];
+    const parts=[["h2","Harbor"],["ul","First"],["ol","Second"],["h3","Ticket office"],["ul","Key"],["ol","Cashier"],["h2","Harbor"],["ul","Morning"],["ol","Letter"]];
     const file=new TFile("checks.md",parts.map(([tag,text])=>({h2:"## ",h3:"### ",ul:"- ",ol:"1. "}[tag])+text).join("\n\n"));
     file.headings=parts.flatMap(([tag,text],i)=>tag.startsWith("h")?[heading(text,Number(tag[1]),i*2)]:[]);
     const view=new MarkdownView(file,"preview");
@@ -906,7 +907,7 @@ test("List-only documents keep the heading's font, ink and size across edits, ne
     assert.notEqual(plan[0].print,plan[1].print);
     assert.notEqual(plan[1].print,plan[2].print);
     check(all);
-    file.content=file.content.replace("Кассир","Кассир передал ключ");
+    file.content=file.content.replace("Cashier","The cashier handed over the key");
     metadataCache.emit("changed",file,file.content,metadataCache.getFileCache(file));
     check(all);
     blocks.slice(1,6).forEach(b=>b.remove());

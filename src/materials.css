@@ -1,6 +1,6 @@
 /* Only style the outer note's own blocks. Native callouts, embeds, list
    toggles, task boxes, code tokens and copy buttons keep their behaviour. */
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote > blockquote:not(.callout):not(:has(> .callout)) {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote.np-quote > blockquote:not(.callout) {
   box-sizing:border-box;
   width:fit-content;
   max-width:min(100%,68ch);
@@ -49,7 +49,7 @@
   background-color:var(--list-marker-color);
   transform:rotate(var(--np-bullet-angle,45deg));
 }
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol > ol:not(:has(> .task-list-item)) {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol.np-plain-list > ol {
   font-variant-numeric:tabular-nums;
 }
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol > ol > li:not(.task-list-item)::marker {
@@ -57,7 +57,7 @@
   font-weight:700;
   color:var(--np-mark-ink,var(--np-red));
 }
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol > ol:not(:has(> .task-list-item)) > li {
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol.np-plain-list > ol > li {
   padding-block:var(--np-row-pad,.12em);
   border-bottom:1px var(--np-dots,dotted) color-mix(in srgb,var(--np-muted) 36%,transparent);
 }
@@ -66,15 +66,11 @@
 }
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol) li.task-list-item.is-checked:not(.internal-embed *) {
   color:var(--np-muted);
-  text-decoration-color:var(--np-muted);
-}
-.np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol):not(:has(li:nth-child(6))) {
-  break-inside:avoid-column;
 }
 
 /* Both native table layouts use the same thin rulings. Keep wide ledgers
    horizontally scrollable within the page, preserving cell alignment. */
-.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div):has(> table),
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div).np-table,
 .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > .table-wrapper {
   max-width:100%;
   overflow-x:auto;

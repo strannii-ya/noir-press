@@ -17,7 +17,7 @@ function load() {
         module: {},
         require(id) {
             assert.equal(id, "obsidian");
-            return {Plugin: class {}, PluginSettingTab: class {}, getLanguage: () => "ru"};
+            return {Plugin: class {}, PluginSettingTab: class {}};
         }
     };
     return vm.runInNewContext(source + "\n;({paperWear, accentChoice})", sandbox, {filename: main});
@@ -31,7 +31,7 @@ test("New paper details are occasional, varied, and never piled on top of coffee
     let marked = 0, total = 0;
     for (let i = 0; i < 160; i++) {
         for (let index = 0; index < 64; index++) {
-            const {patina, cup, tear, flip} = paperWear("Вечерний выпуск " + i, index);
+            const {patina, cup, tear, flip} = paperWear("Evening edition " + i, index);
             total++;
             assert.ok(flip === null || flip === "yes");
             if (patina === null) continue;
@@ -52,9 +52,9 @@ test("New paper details are occasional, varied, and never piled on top of coffee
 for (const [kind, mark, limit] of [["strong", "circle", 18], ["em", "hand", 68]]) {
     test(kind + " uses its own occasional accent, stable after reordering and reloading", t => {
         const first = load(), again = load();
-        const texts = ["Синий платок", "последний рейс", "03:17", "Ласточка", "ключ № 7"];
+        const texts = ["Blue scarf", "last ferry", "03:17", "Swallow", "key No. 7"];
         const samples = Array.from({length: 2400}, (_, i) => {
-            const args = ["Дело " + i, kind, texts[i % texts.length]];
+            const args = ["Case " + i, kind, texts[i % texts.length]];
             return {args, selected: first.accentChoice(...args)};
         });
         const marked = samples.filter(row => row.selected === mark).length;
@@ -63,16 +63,16 @@ for (const [kind, mark, limit] of [["strong", "circle", 18], ["em", "hand", 68]]
         if (kind === "strong") assert.ok(marked < samples.length / 2, "Pencil circles should be occasional");
         for (const {args, selected} of samples.reverse()) {
             assert.ok(selected === null || selected === mark);
-            again.accentChoice("Соседняя заметка", kind, "контроль");
+            again.accentChoice("Next note", kind, "control");
             assert.equal(again.accentChoice(...args), selected);
         }
     });
 
     test(kind + " leaves long or multiline phrases alone, even at the length boundary", () => {
         const {accentChoice} = load();
-        const skipped = ["а".repeat(limit + 1), "лишнее слово ".repeat(20), "два\nслова", "два\r\nслова"];
+        const skipped = ["a".repeat(limit + 1), "extra word ".repeat(20), "two\nwords", "two\r\nwords"];
         for (let i = 0; i < 384; i++) {
-            for (const text of skipped) assert.equal(accentChoice("Причал " + i, kind, text), null);
+            for (const text of skipped) assert.equal(accentChoice("Pier " + i, kind, text), null);
         }
     });
 }

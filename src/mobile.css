@@ -58,7 +58,6 @@
   .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer.markdown-preview-section {
     --np-pad:1.25em;
     padding:16px var(--np-pad) 0;
-    column-count:1;
   }
   .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer::before {
     margin:0 0 14px;

@@ -8,8 +8,8 @@ const { EventEmitter } = require("node:events");
 const main = path.join(__dirname, "../main.js");
 const source = fs.readFileSync(main, "utf8");
 const tick = () => new Promise(resolve => setImmediate(resolve));
-const file = {path:"Архив/Дело.md", extension:"md", stat:{ctime:123}};
-const other = {...file, path:"Сводки/Дело.md"};
+const file = {path:"Archive/Case.md", extension:"md", stat:{ctime:123}};
+const other = {...file, path:"Reports/Case.md"};
 const infoField = Symbol("editorInfoField"), liveField = Symbol("editorLivePreviewField");
 
 // CodeMirror offsets count UTF-16 code units. Line numbers start at 1, but
@@ -28,16 +28,16 @@ function documentOf(text) {
     };
 }
 const note = [
-    "# Ночной выпуск", "У причала 🌙",
-    "## Смена", "- Проверить ключи", "    - Сверить номера", "1. Сдать смену",
-    "### Свидетели", "- [ ] Кассир", "- [x] Сторож",
-    "", "---", "", "Новое сообщение.",
-    "", "***", "", "## Смена", "- Другой отдел"
+    "# Night edition", "At the pier 🌙",
+    "## Shift", "- Check the keys", "    - Compare the numbers", "1. Hand over the shift",
+    "### Witnesses", "- [ ] Cashier", "- [x] Night watchman",
+    "", "---", "", "New message.",
+    "", "***", "", "## Shift", "- Another department"
 ].join("\n");
 const section = (line,type) => ({type,position:{start:{line},end:{line}}});
 const heading = (line,level,heading) => ({...section(line,"heading"),level,heading});
 const cache = {
-    headings:[heading(0,1,"Ночной выпуск"),heading(2,2,"Смена"),heading(6,3,"Свидетели"),heading(16,2,"Смена")],
+    headings:[heading(0,1,"Night edition"),heading(2,2,"Shift"),heading(6,3,"Witnesses"),heading(16,2,"Shift")],
     sections:[section(0,"heading"),section(1,"paragraph"),section(2,"heading"),section(3,"list"),
         section(6,"heading"),section(7,"list"),section(10,"thematicBreak"),section(12,"paragraph"),
         section(14,"thematicBreak"),section(16,"heading"),section(17,"list")]
@@ -65,7 +65,7 @@ class Plugin {
 }
 async function setup() {
     const modules = {
-        obsidian:{Plugin, MarkdownView, getLanguage:() => "ru", editorInfoField:infoField, editorLivePreviewField:liveField,
+        obsidian:{Plugin, MarkdownView, editorInfoField:infoField, editorLivePreviewField:liveField,
             PluginSettingTab:class {constructor(app,plugin) {this.plugin = plugin;}}},
         "@codemirror/view":{EditorView, ViewPlugin, Decoration}
     };
@@ -234,7 +234,7 @@ test("A pane created before its text loads retains all cached heading positions"
 test("Enter and undo immediately above a heading preserve its type before the cache updates", async () => {
     const {open} = await setup();
     const editor = open(), prev = editor.marks();
-    const offset = note.indexOf("###"), extra = "2. Записать время\n";
+    const offset = note.indexOf("###"), extra = "2. Record the time\n";
     const doc = documentOf(note.slice(0,offset)+extra+note.slice(offset));
     const changes = {mapPos:(pos,assoc=-1) => pos < offset || (pos === offset && assoc < 0) ? pos : pos+extra.length};
     editor.update({doc,changes,ranges:[{from:0,to:doc.length}]});
@@ -247,8 +247,8 @@ test("Enter and undo immediately above a heading preserve its type before the ca
 });
 test("Inline typing keeps every section stable without reloading the metadata", async () => {
     const {open,metadataCache} = await setup();
-    const editor = open(), before = editor.marks(), offset = note.indexOf("ключи");
-    const inserted = "все ";
+    const editor = open(), before = editor.marks(), offset = note.indexOf("keys");
+    const inserted = "spare ";
     const doc = documentOf(note.slice(0,offset)+inserted+note.slice(offset));
     metadataCache.getFileCache = () => assert.fail("Unnecessary lookup during ordinary typing");
     const changes = {
