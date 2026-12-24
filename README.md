@@ -2,7 +2,7 @@
 
 Turn selected Obsidian notes into noir newspapers. Write on textured paper in Live Preview, then switch to Reading view for a full newspaper layout. Your Markdown stays intact.
 
-![A note in Live Preview with a selected phrase, a typewritten quote and a torn paper edge between two articles](./docs/live-preview.jpg)
+![A note in Live Preview with a selected phrase, a typewritten quote and a torn paper edge between two articles](https://raw.githubusercontent.com/strannii-ya/noir-press/1.6.1/docs/live-preview.jpg)
 
 *Live Preview with a fictional case file. The paper, fonts and other effects are part of the plugin. All the words come from the note.*
 
@@ -20,7 +20,7 @@ Only the notes you choose get this treatment. Other notes keep their usual appea
 
 Noir Press follows your current view. It never switches modes for you.
 
-![Two clippings in Reading view with a photograph, a circled time and a handwritten question](./docs/reading.jpg)
+![Two clippings in Reading view with a photograph, a circled time and a handwritten question](https://raw.githubusercontent.com/strannii-ya/noir-press/1.6.1/docs/reading.jpg)
 
 ## Lay out an article
 
@@ -47,7 +47,7 @@ I checked the signature twice. Both times it was mine.
 
 In Reading view, short articles can flow through two columns in panes at least 760 pixels wide. Noir Press checks the layout once per window and keeps a single column if headings or columns render incorrectly. In longer notes, individual long paragraphs can split into columns so Obsidian can load more text as you scroll. Tables and code blocks stay in one piece.
 
-![A case file with numbered lists, bullets and tasks in different typefaces under each heading](./docs/lists.jpg)
+![A case file with numbered lists, bullets and tasks in different typefaces under each heading](https://raw.githubusercontent.com/strannii-ya/noir-press/1.6.1/docs/lists.jpg)
 
 Try [The Third Blast](./docs/third-blast.md) with its [illustration](./docs/north-quay.png) in the same folder, or open [The Last Ferry](./docs/last-ferry.md) for a list-only example.
 
