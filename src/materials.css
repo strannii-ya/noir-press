@@ -1,0 +1,146 @@
+/* Only style the outer note's own blocks. Native callouts, embeds, list
+   toggles, task boxes, code tokens and copy buttons keep their behaviour. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote > blockquote:not(.callout):not(:has(> .callout)) {
+  box-sizing:border-box;
+  width:fit-content;
+  max-width:min(100%,68ch);
+  margin:.91em auto;
+  padding:.63em clamp(.62em,2cqi,1.08em);
+  border:0;
+  border-radius:0;
+  color:var(--np-ink);
+  background-color:color-mix(in srgb,var(--np-page) 58%,white);
+  background-image:var(--np-grain),linear-gradient(96deg,var(--np-shade) -28%,transparent 14% 88%,var(--np-shade) 135%);
+  background-blend-mode:multiply,normal;
+  box-shadow:0 1px 1px var(--np-shade),1px 3px 4px -2px var(--np-shade),inset 0 1px #fff8;
+  font:normal 400 .95em/1.44 var(--np-typewriter);
+  text-align:start;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote > blockquote > p + p {
+  margin-block-start:.5em;
+}
+
+/* Both kinds of list are body text. The typewriter is reserved for the
+   numeric marker. Nested lists and task text use the same section face. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol) {
+  --font-text:var(--np-section-font,var(--np-text));
+  --list-marker-color:var(--np-mark-ink,var(--np-muted));
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol) > :is(ul,ol) {
+  font-family:var(--np-section-font,var(--np-text));
+  font-size:inherit;
+  line-height:inherit;
+  margin-block:var(--np-space,.72em);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol) > :is(ul,ol) :is(ul,ol,li,li > p):not(.internal-embed *,.callout *) {
+  font-family:inherit;
+  line-height:inherit;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol) > :is(ul,ol) li:not(.task-list-item,.internal-embed *) > .list-bullet::after {
+  /* The zero-width native float centres its contents. Absolute children
+     can all paint at a column's origin when Chromium fragments the list. */
+  position:static;
+  flex:none;
+  border-radius:var(--np-bullet-radius,0);
+  width:var(--np-bullet-width,.36em);
+  height:var(--np-bullet-height,.36em);
+  background-color:var(--list-marker-color);
+  transform:rotate(var(--np-bullet-angle,45deg));
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol > ol:not(:has(> .task-list-item)) {
+  font-variant-numeric:tabular-nums;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol > ol > li:not(.task-list-item)::marker {
+  font-family:var(--np-typewriter);
+  font-weight:700;
+  color:var(--np-mark-ink,var(--np-red));
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ol > ol:not(:has(> .task-list-item)) > li {
+  padding-block:var(--np-row-pad,.12em);
+  border-bottom:1px var(--np-dots,dotted) color-mix(in srgb,var(--np-muted) 36%,transparent);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-ul > ul > li:not(.task-list-item) {
+  padding-block:var(--np-row-pad,.10em);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol) li.task-list-item.is-checked:not(.internal-embed *) {
+  color:var(--np-muted);
+  text-decoration-color:var(--np-muted);
+}
+.np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > :is(.el-ul,.el-ol):not(:has(li:nth-child(6))) {
+  break-inside:avoid-column;
+}
+
+/* Both native table layouts use the same thin rulings. Keep wide ledgers
+   horizontally scrollable within the page, preserving cell alignment. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div):has(> table),
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > .table-wrapper {
+  max-width:100%;
+  overflow-x:auto;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > table,
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > .table-wrapper > table {
+  --np-ruling:color-mix(in srgb,var(--np-muted) 50%,transparent);
+  --np-ledger-line:color-mix(in srgb,var(--np-red) 60%,transparent);
+  --table-header-background:color-mix(in srgb,var(--np-soft) 64%,transparent);
+  --table-border-color:var(--np-ruling);
+  --table-border-width:1px;
+  border-collapse:collapse;
+  margin-block:.78em;
+  width:100%;
+  color:var(--np-ink);
+  background-color:color-mix(in srgb,var(--np-page) 62%,transparent);
+  font:400 .95em/1.32 "NP Roboto Condensed","Arial Narrow",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+:is(
+  .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > table,
+  .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > .table-wrapper > table
+) > :is(thead,tbody) > tr > :is(th,td) {
+  border:1px solid var(--np-ruling);
+  padding:.3em clamp(.38em,1.2cqi,.78em);
+  overflow-wrap:normal;
+}
+:is(
+  .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > table,
+  .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > .table-wrapper > table
+) > :is(thead,tbody) > tr > :first-child:not(:only-child) {
+  border-inline-end:3px double var(--np-ledger-line);
+}
+:is(
+  .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > table,
+  .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) > .table-wrapper > table
+) > thead > tr > th {
+  border-bottom-color:var(--np-muted);
+  background-color:var(--table-header-background);
+  font-weight:700;
+  letter-spacing:.025em;
+}
+
+/* Perforations are background layers so text selection and scrolling
+   remain native. No masking, overlays or changes to line wrapping. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-pre > pre {
+  --np-feed:radial-gradient(circle,var(--np-muted) 1.05px,var(--np-shade) 1.6px,transparent 2.2px);
+  box-sizing:border-box;
+  max-width:100%;
+  overflow-x:auto;
+  padding:1.04em clamp(.7em,2cqi,1.32em);
+  margin-block:.85em;
+  border:0;
+  border-block:1px solid var(--np-shade);
+  border-radius:0;
+  color:var(--np-ink);
+  background:
+    var(--np-feed) center top / 10px 11px repeat-x,
+    var(--np-feed) center bottom / 10px 11px repeat-x,
+    var(--np-grain),
+    color-mix(in srgb,var(--np-page) 64%,white);
+  background-blend-mode:normal,normal,multiply,normal;
+  box-shadow:0 2px 3px -1px var(--np-shade);
+  font-family:var(--np-typewriter);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-pre > pre > code {
+  font-family:inherit;
+  background:transparent;
+}

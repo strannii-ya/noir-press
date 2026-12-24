@@ -1,0 +1,121 @@
+/* Stills. All fastening hardware is CSS on the existing photo mount. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-figure[data-np-mount] {
+  --np-print:color-mix(in srgb,var(--np-page) 45%,white);
+  position:relative;
+  box-sizing:border-box;
+  width:fit-content;
+  max-width:calc(100% - 8px);
+  margin:1em auto .6em;
+  padding:clamp(4px,.75cqi,8px);
+  background-color:var(--np-print);
+  background-image:var(--np-grain);
+  background-blend-mode:multiply;
+  box-shadow:0 0 0 1px var(--np-shade),.06em .14em .22em var(--np-shade);
+  transform:rotate(-.82deg);
+  text-indent:0;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-figure[data-np-mount] > :is(img,.image-embed) {
+  position:static;
+  display:block;
+  border:none;
+  max-width:100%;
+  padding:0;
+  margin:0;
+  border-radius:0;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-figure[data-np-mount]::after {
+  content:"";
+  display:block;
+  position:absolute;
+  pointer-events:none;
+  user-select:none;
+  z-index:1;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-mount="tape"]::after {
+  top:-.54em;left:48%;
+  width:min(42%,118px);height:1.28em;
+  transform:translateX(-50%) rotate(4deg);
+  background:
+    repeating-linear-gradient(86deg,#fff1 0 1px,transparent 1px 5px),
+    linear-gradient(179deg,#fffcfa35,transparent 40%,#ba915e2b),
+    color-mix(in srgb,var(--np-soft) 79%,transparent);
+  box-shadow:inset 0 1px #fffa,inset 0 -1px var(--np-shade);
+  clip-path:polygon(0 0,100% 0,99% 18%,100% 31%,98.5% 43%,99.8% 52%,98.7% 76%,100% 89%,99.2% 100%,0 100%,1% 72%,.2% 48%,1.4% 24%);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-figure[data-np-mount="corners"] {
+  --np-corner:min(22px,11%);
+  transform:rotate(.56deg);
+  margin-block-start:.63em;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-mount="corners"]::after {
+  inset:-2px;
+  background:
+    linear-gradient(135deg,var(--np-ink) 25%,var(--np-muted) 41%,var(--np-ink) 48%,transparent 50%) left top,
+    linear-gradient(315deg,var(--np-ink) 28%,var(--np-muted) 41%,var(--np-ink) 49%,transparent 50%) right bottom;
+  background-size:var(--np-corner) var(--np-corner);
+  background-repeat:no-repeat;
+  filter:drop-shadow(.6px 1.3px .6px #0006);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-mount="clip"]::after {
+  top:-.67em;right:9%;
+  width:min(1.38em,18%);height:min(3.2em,90%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Cdefs%3E%3ClinearGradient id='w'%3E%3Cstop stop-color='%23463c31'/%3E%3Cstop offset='.22' stop-color='%23fbf8de'/%3E%3Cstop offset='.43' stop-color='%23887e6c'/%3E%3Cstop offset='.7' stop-color='%23efeada'/%3E%3Cstop offset='1' stop-color='%2356544e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M23 14V12C23 -2 3 -2 3 12V52C3 64 19 64 19 52V19C19 11 8 11 8 19V46' stroke='%23241d17' stroke-width='3.7'/%3E%3Cpath d='M23 14V12C23 -2 3 -2 3 12V52C3 64 19 64 19 52V19C19 11 8 11 8 19V46' stroke='url(%23w)' stroke-width='2.6'/%3E%3Cpath d='M4 13V50M19 19V45M10 3Q13 1 17 3' stroke='%23fff' opacity='.85' stroke-width='.8'/%3E%3C/g%3E%3C/svg%3E") center top / contain no-repeat;
+  filter:drop-shadow(1.2px 1.6px .8px #0006);
+  transform:rotate(12deg);
+}
+.np-reader[data-np-paper="mono"] > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-mount]::after {filter:grayscale(1)}
+.np-reader.np-photos > .markdown-preview-view > .markdown-preview-sizer > .el-p > p > img {
+  filter:grayscale(1) contrast(1.09);
+}
+
+/* Consecutive images within a paragraph run horizontally. With blank lines
+   between shots each block stays in the virtual scroller as a vertical strip. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-film] {
+  --np-perf:repeating-linear-gradient(90deg,transparent 0 4px,var(--np-page) 4px 10px,transparent 10px 14px);
+  --np-reel:repeating-linear-gradient(180deg,transparent 0 4px,var(--np-page) 4px 10px,transparent 10px 14px);
+  box-sizing:border-box;
+  margin:0 auto;
+  padding:3px 15px;
+  line-height:0;
+  text-indent:0;
+  max-width:min(100%,520px);
+  background:var(--np-reel) left 4px top / 6px 100% no-repeat,
+             var(--np-reel) right 4px top / 6px 100% no-repeat,
+             var(--np-ink);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-film="row"] {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:.72em auto .6em;
+  padding:14px 7px;
+  max-width:100%;
+  background:var(--np-perf) left top 4px / 100% 5px no-repeat,
+             var(--np-perf) left bottom 4px / 100% 5px no-repeat,
+             var(--np-ink);
+  box-shadow:0 2px 3px var(--np-shade);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-film="start"] {padding-top:8px;margin-top:.7em}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-film="end"] {padding-bottom:8px;margin-bottom:.7em}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-film] > br {display:none}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-film] > :is(img,.image-embed) {
+  flex:1 1 25%;
+  min-width:0;
+  max-width:100%;
+  display:block;
+  border:none;
+  padding:0;
+  margin:0 auto;
+  text-align:center;
+  border-radius:0;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p[data-np-film] > .image-embed img {
+  mix-blend-mode:normal;
+  max-width:100%;
+  height:auto;
+  vertical-align:middle;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p:has(> p[data-np-film]) + .el-p > p.np-italic {
+  font-size:.91em; margin:.4em 0; color:var(--np-muted);
+}

@@ -1,0 +1,256 @@
+/* Live Preview is a single continuous sheet. CodeMirror owns the cursor,
+   wrapping, selection, fold indicators and widgets. No transformed text. */
+.markdown-source-view.is-live-preview > .cm-editor.np-editor {
+  container:np-edit / inline-size;
+  --np-edit-width:850px;
+  --np-stock:var(--np-stock-0);
+  --np-inset:32px;
+  --caret-color:var(--np-red);
+  --text-selection:#8d593f48;
+  --np-leading:1.48;
+}
+.markdown-source-view.is-live-preview > .np-editor > .cm-scroller {
+  --file-line-width:var(--np-edit-width);
+  --file-margins:16px 9px 0;
+  --file-margins:clamp(10px,2.1cqi,36px) clamp(6px,3cqi,48px) 0;
+  --caret-color:var(--np-red);
+  --text-selection:#8d593f48;
+  --list-marker-color-collapsed:var(--np-red);
+  --checkbox-color-hover:var(--np-red);
+  --checkbox-marker-color:var(--np-page);
+  --checkbox-border-color-hover:var(--np-red);
+  --checklist-done-color:var(--np-muted);
+  --indentation-guide-color:var(--np-shade);
+  --indentation-guide-color-active:var(--np-muted);
+  --metadata-label-text-color:var(--np-muted);
+  --metadata-input-text-color:var(--np-ink);
+  --metadata-property-background-hover:var(--np-shade);
+  --metadata-property-background-active:var(--np-soft);
+  --background-modifier-form-field:var(--np-soft);
+  --background-modifier-form-field-highlighted:var(--np-soft);
+  --background-modifier-border-hover:var(--np-muted);
+  --background-modifier-border-focus:var(--np-red);
+  --text-formatting:var(--np-muted);
+  --text-accent:var(--np-red);
+  --code-normal:var(--np-ink);
+  --code-background:var(--np-soft);
+  --table-selection:var(--text-selection);
+  --table-header-color:var(--np-ink);
+  --table-text-color:var(--np-ink);
+  --text-selection-unfocused:var(--np-shade);
+  --blockquote-background-color:rgba(255,255,255,.32);
+  --blockquote-border-thickness:2px;
+  --icon-color:var(--np-muted);
+  --icon-color-hover:var(--np-ink);
+  --icon-color-focused:var(--np-ink);
+  color:var(--np-ink);
+  font-family:var(--np-text);
+  padding:var(--file-margins);
+  background-color:var(--np-desk);
+  background-image:var(--np-desk-light);
+  background-attachment:fixed;
+}
+.markdown-source-view.is-live-preview > .np-editor > .cm-scroller > .cm-sizer {
+  box-sizing:border-box;
+  min-height:100%;
+  position:relative;
+  width:100%;
+  max-width:var(--np-edit-width);
+  min-width:0;
+  margin:0 auto;
+  padding:18px var(--np-inset) 0;
+  padding-top:clamp(14px,2.45cqi,32px);
+  background-color:var(--np-page);
+  background-image:var(--np-grain),linear-gradient(var(--np-stock),var(--np-stock)),
+    linear-gradient(90deg, #76502414, transparent 7%, transparent 94%, #552d0c0d),
+    radial-gradient(ellipse at 45% 21%,#fff5,transparent 78%);
+  background-blend-mode:multiply,normal,normal,normal;
+  box-shadow:0 12px 40px #000b, 0 2px 6px #0009, inset 0 0 0 1px #ffffff42,
+    inset 0 0 20px #5a310e21, inset 0 0 80px #84521c0a;
+  color:var(--np-ink);
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-sizer > .inline-title {
+  display:none;
+}
+.markdown-source-view.is-live-preview > .np-editor > .cm-scroller > .cm-sizer > .cm-contentContainer > .cm-content {
+  font:400 calc(var(--font-text-size,16px) * var(--np-scale))/var(--np-leading) var(--np-text);
+  max-width:100%;
+  color:var(--np-ink);
+  caret-color:var(--np-red);
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line[data-np-type]:not(.HyperMD-codeblock,.HyperMD-frontmatter,.HyperMD-table-row) {
+  --font-text:var(--np-section-font);
+  --list-marker-color:var(--np-mark-ink,var(--np-red));
+  font-family:var(--np-section-font);
+  font-size:calc(1em * var(--np-size));
+  line-height:var(--np-line);
+  letter-spacing:var(--np-tracking,0);
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .HyperMD-list-line {
+  padding-block:var(--np-row-pad,.08em);
+}
+.markdown-source-view.is-live-preview > .np-editor .HyperMD-list-line > :is(.cm-list-1,.cm-list-2,.cm-list-3):not(.cm-inline-code) {
+  font-family:inherit;
+}
+.markdown-source-view.is-live-preview > .np-editor .HyperMD-list-line .list-bullet::after {
+  border-radius:var(--np-bullet-radius,0);
+  width:var(--np-bullet-width,.36em);
+  height:var(--np-bullet-height,.36em);
+  background-color:var(--list-marker-color);
+  transform:translateX(-.15em) rotate(var(--np-bullet-angle,45deg));
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header {
+  --np-level-size:1.12em;
+  font-family:var(--np-heading-font,var(--np-title));
+  font-style:var(--np-display-style,normal);
+  font-weight:var(--np-display-weight,900);
+  line-height:1.3;
+  color:var(--np-heading-color,var(--np-ink));
+  text-align:var(--np-heading-align,left);
+  padding-block:.24em;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header[data-np-type] {
+  font-size:calc(var(--np-level-size) * var(--np-size));
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header-1 {
+  --np-level-size:2em;
+  --np-level-size:clamp(1.48em,5.6cqi,2.9em);
+  border-bottom:3px double var(--np-ink);
+  text-align:center;
+  --np-heading-color:var(--np-ink);
+  padding-bottom:.3em;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-line.HyperMD-header-1[data-np-layout="2"] {
+  text-align:left;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header-2 {
+  --np-level-size:var(--np-h2,1.5em);
+  border-top:var(--np-rule,1px solid var(--np-ink));
+  padding-top:.34em;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header-3 {
+  --np-level-size:var(--np-h3,1.24em);
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header > .cm-header {
+  color:var(--np-heading-color,var(--np-ink));
+  font-family:var(--np-heading-font,var(--np-title));
+  font-size:inherit;
+  font-weight:var(--np-display-weight,900);
+  font-style:var(--np-display-style,normal);
+  letter-spacing:var(--np-letter,-.025em);
+  line-height:1.24;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-line.HyperMD-header[data-np-type="1"] > .cm-header {
+  text-transform:uppercase;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header > .cm-formatting-header {
+  color:var(--np-muted);
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-quote:not(.HyperMD-callout,.HyperMD-codeblock) {
+  font-family:var(--np-typewriter);
+  font-size:.95em;
+  line-height:1.45;
+  letter-spacing:0;
+  color:var(--np-ink);
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.hr[contenteditable="false"] {
+  /* Obsidian forces paint containment on widgets. Only the horizontal
+     rule needs to cross the sheet margins, with no change to its hitbox. */
+  contain:none !important;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.hr > hr {
+  width:calc(100% + var(--np-inset) * 2);
+  margin:0 calc(-1 * var(--np-inset));
+  max-width:none;
+  height:1.5em;
+  padding:0;
+  border:0;
+  opacity:1;
+  background-color:var(--np-desk);
+  background-image:linear-gradient(to bottom,#090603da,#09060342 49%,#09060388),var(--np-desk-light);
+  background-attachment:scroll,fixed,fixed,fixed;
+  -webkit-mask:var(--np-cut) center / 100% 100% no-repeat;
+  mask:var(--np-cut) center / 100% 100% no-repeat;
+}
+.markdown-source-view.is-live-preview > .np-editor.np-photos .cm-content .image-embed img {
+  filter:grayscale(1) contrast(1.09);
+  mix-blend-mode:multiply;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content .image-embed img {
+  max-width:100%;
+  box-sizing:border-box;
+  border-radius:0;
+  padding:3px;
+  border:1px solid var(--np-ink);
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-content .cm-strikethrough {
+  text-decoration-color:var(--np-ballpoint);
+  text-decoration-style:double;
+}
+.markdown-source-view.is-live-preview > .np-editor .cm-cursor {
+  border-left-color:var(--np-red);
+}
+.is-mobile .markdown-source-view.is-live-preview > .np-editor > .cm-scroller {
+  --file-margins:10px max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px));
+  background-attachment:scroll;
+}
+.is-mobile .markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.hr > hr {
+  background-attachment:scroll;
+}
+@container np-edit (max-width:480px) {
+  .markdown-source-view.is-live-preview > .np-editor > .cm-scroller {
+    --np-inset:24px;
+    --np-scale:1.02;
+  }
+  .markdown-source-view.is-live-preview > .np-editor .cm-content > .cm-line.HyperMD-header-2 {
+    --np-level-size:1.32em;
+  }
+}
+
+@supports (width:1cqi) {
+  .markdown-source-view.is-live-preview > .cm-editor.np-editor {
+    --np-inset:clamp(24px,4.7cqi,54px);
+  }
+}
+
+/* One quiet, non-interactive mark on the first sheet. Native editor
+   widgets can be detached or folded without moving it into another story. */
+.markdown-source-view.is-live-preview > .np-editor[data-np-stock="1"] {--np-stock:var(--np-stock-1)}
+.markdown-source-view.is-live-preview > .np-editor[data-np-stock="2"] {--np-stock:var(--np-stock-2)}
+.markdown-source-view.is-live-preview > .np-editor[data-np-stock="3"] {--np-stock:var(--np-stock-3)}
+.markdown-source-view.is-live-preview > .np-editor:is([data-np-cup],[data-np-tear]) > .cm-scroller > .cm-sizer::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  user-select:none;
+  top:12px;
+  left:0;
+  transform:scale(var(--np-flip-x,1),var(--np-flip-y,1));
+}
+@supports (mask-image:linear-gradient(black,black)) or (-webkit-mask-image:linear-gradient(black,black)) {
+  .markdown-source-view.is-live-preview > .np-editor[data-np-cup] > .cm-scroller > .cm-sizer::after {
+    --np-span:clamp(100px,17cqi,166px);
+    width:calc(var(--np-span)*.8);
+    height:var(--np-span);
+    -webkit-mask:var(--np-cup-mask) right center / var(--np-span) var(--np-span) no-repeat;
+    mask:var(--np-cup-mask) right center / var(--np-span) var(--np-span) no-repeat;
+    background-color:var(--np-coffee);
+    mix-blend-mode:multiply;
+    opacity:.59;
+  }
+}
+.markdown-source-view.is-live-preview > .np-editor[data-np-tear] > .cm-scroller > .cm-sizer::after {
+  top:66px;
+  width:min(calc(var(--np-inset) * .63),32px);
+  height:clamp(76px,13cqi,145px);
+  background:var(--np-edge-chip) center / 100% 100% no-repeat;
+  filter:var(--np-edge-tint);
+}
+.markdown-source-view.is-live-preview > .np-editor:is([data-np-cup^="r"],[data-np-tear^="r"]) > .cm-scroller > .cm-sizer::after {
+  left:auto;
+  right:0;
+  --np-flip-x:-1;
+}
+.markdown-source-view.is-live-preview > .np-editor:is([data-np-cup$="2"],[data-np-tear$="2"]) > .cm-scroller > .cm-sizer::after {
+  --np-flip-y:-1;
+}

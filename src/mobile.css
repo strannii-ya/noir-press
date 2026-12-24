@@ -1,0 +1,95 @@
+/* Keep the device insets outside the sheet. Use physical sides because
+   the sensor housing may be on either side in landscape, even in RTL. */
+.is-mobile .np-reader > .markdown-preview-view {
+  --np-side:clamp(7px,2.4vw,25px);
+  padding:12px var(--np-side) 48px;
+  padding-left:max(var(--np-side),env(safe-area-inset-left,0px));
+  padding-right:max(var(--np-side),env(safe-area-inset-right,0px));
+  padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));
+}
+.is-mobile .np-reader > .markdown-preview-view,
+.is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-hr > hr,
+.is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-patina="curl"]::before {
+  background-attachment:scroll;
+}
+.is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer.markdown-preview-section {
+  /* The margin holds the native fold arrow without shrinking its target. */
+  --np-pad:clamp(1.25em,4.4cqi,var(--np-edge));
+}
+.is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-table {
+  max-width:100%;
+  overflow-x:auto;
+}
+
+/* Preserve the perforated edge in prefixed WebKit. Skip pigment that
+   depends on a missing mask rather than painting its full rectangle. */
+@supports not (mask:linear-gradient(black,black) center / contain no-repeat) {
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-hr > hr {
+    -webkit-mask:var(--np-cut) center / 100% 100% no-repeat;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-cup]::after,
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.mod-header,.el-hr):is([data-np-patina="rust"],[data-np-patina="blot"],[data-np-patina="ghost"])::before {
+    display:none;
+  }
+}
+@supports not (mask-composite:intersect) {
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.mod-header,.el-hr)[data-np-patina="ghost"]::before {
+    display:none;
+  }
+}
+@supports not (color:color-mix(in srgb,black,white)) {
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) table {
+    --np-ruling:var(--np-shade);
+    --np-ledger-line:var(--np-muted);
+    --table-header-background:var(--np-soft);
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-figure[data-np-mount] {
+    --np-print:var(--np-page);
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote > blockquote:not(.callout),
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-pre > pre {
+    background-color:var(--np-soft);
+  }
+}
+
+/* Older WebViews ignore container rules. Keep a single readable column
+   and replace sizes that would otherwise resolve to unsupported units. */
+@supports not (width:1cqi) {
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer.markdown-preview-section {
+    --np-pad:1.25em;
+    padding:16px var(--np-pad) 0;
+    column-count:1;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer::before {
+    margin:0 0 14px;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-h1 > h1 {
+    font:var(--np-display-style,normal) var(--np-display-weight,900) clamp(22px,7vw,46px)/1.16 var(--np-heading-font,var(--np-title));
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .mod-header[data-np-patina] {
+    --np-lip:44px;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.mod-header,.el-hr)[data-np-patina="pin"] {
+    --np-mark-y:10px;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.mod-header,.el-hr)[data-np-cup] {
+    --np-span:min(var(--np-room,0px),112px);
+    --np-mark-top:calc(100% - 16px);
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-tear]::before {
+    height:min(var(--np-room,0px),86px);
+    top:calc(100% - 16px);
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-figure[data-np-mount] {
+    padding:4px;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote > blockquote:not(.callout) {
+    padding:.63em .7em;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-pre > pre {
+    padding:1.04em .7em;
+  }
+  .is-mobile .np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-table,.el-div) table > :is(thead,tbody) > tr > :is(th,td) {
+    padding:.3em .42em;
+  }
+}

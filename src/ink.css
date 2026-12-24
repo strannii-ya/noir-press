@@ -1,0 +1,88 @@
+/* Ink follows native line fragments, including long words at a column break. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p > strong {
+  font-weight:800;
+  color:var(--np-ink);
+  text-shadow:.018em .012em .026em color-mix(in srgb,var(--np-ink) 42%,transparent);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p > strong[data-np-accent="circle"] {
+  --np-oval:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 124 40' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23942a1d' stroke-linecap='round'%3E%3Cpath d='M90 3C58 -1 4 9 2 22C-1 45 116 41 121 18C126 0 60 -3 13 13' stroke-width='1.8' opacity='.86'/%3E%3Cpath d='M27 8C-13 22 3 35 44 36C95 38 134 20 115 10Q99 0 46 5' stroke-width='1.1' opacity='.57'/%3E%3Cpath d='M4 20Q-4 32 37 37M90 4Q103 5 113 9' stroke-width='.9' opacity='.46'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  padding:.17em .39em .16em;
+  margin-inline:-.18em;
+  background:var(--np-oval) center / 100% 100% no-repeat;
+  hyphens:none;
+}
+.np-reader[data-np-paper="mono"] > .markdown-preview-view > .markdown-preview-sizer > .el-p > p > strong[data-np-accent="circle"] {
+  filter:grayscale(1);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p > em[data-np-accent="hand"] {
+  color:var(--np-ballpoint);
+  font:600 1.33em/.95 "NP Caveat","Segoe Print",cursive;
+  word-spacing:.025em;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > :is(.el-p,.el-ul,.el-ol,.el-blockquote) > :is(p,ol,ul,blockquote) del:not(.internal-embed *) {
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  text-decoration:none;
+  color:inherit;
+  background:
+    linear-gradient(178.5deg,transparent calc(50% - .05em),var(--np-ballpoint) 50%,transparent calc(50% + .085em)),
+    linear-gradient(1.7deg,transparent calc(49% - .09em),var(--np-ballpoint) 49%,transparent calc(49% + .065em)),
+    linear-gradient(179.4deg,transparent calc(54% - .045em),var(--np-ballpoint) 54%,transparent calc(54% + .045em));
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-p > p.np-faded {
+  color:color-mix(in srgb,var(--np-ink) 86%,var(--np-page));
+  text-shadow:.012em .015em .025em var(--np-shade);
+}
+@container press (min-width: 560px) {
+  /* Native blocks can span multiple columns. Keep their order, size and
+     hit targets intact. Slightly off-register short clippings only. */
+  .np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > [data-np-tilt="l"] {--np-lean:-.29deg}
+  .np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > [data-np-tilt="r"] {--np-lean:.25deg}
+  .np-reader.np-brief > .markdown-preview-view > .markdown-preview-sizer > [data-np-tilt] > :is(h1,h2,h3,h4,h5,h6,blockquote,p,ul,ol):not(:has(.markdown-embed,.callout,iframe,video)) {
+    rotate:var(--np-lean);
+  }
+}
+
+/* Each heading picks one set of printing details. Spacing, marker shape
+   and ruled lines follow the same choice throughout even a list-only note. */
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-print="0"],
+.markdown-source-view.is-live-preview > .np-editor > .cm-scroller > .cm-sizer > .cm-contentContainer > .cm-content > .cm-line[data-np-print="0"] {
+  --np-mark-ink:var(--np-red);
+  --np-row-pad:.075em;
+  --np-tracking:0;
+  --np-dots:dotted;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-print="1"],
+.markdown-source-view.is-live-preview > .np-editor > .cm-scroller > .cm-sizer > .cm-contentContainer > .cm-content > .cm-line[data-np-print="1"] {
+  --np-mark-ink:var(--np-muted);
+  --np-row-pad:.14em;
+  --np-bullet-radius:50%;
+  --np-bullet-angle:0deg;
+  --np-tracking:.009em;
+  --np-dots:solid;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-print="2"],
+.markdown-source-view.is-live-preview > .np-editor > .cm-scroller > .cm-sizer > .cm-contentContainer > .cm-content > .cm-line[data-np-print="2"] {
+  --np-mark-ink:var(--np-ink);
+  --np-bullet-angle:0deg;
+  --np-bullet-width:.54em;
+  --np-bullet-height:.12em;
+  --np-row-pad:.11em;
+  --np-tracking:.004em;
+  --np-dots:dashed;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > [data-np-print]:is(.el-p,.el-ul,.el-ol) > :is(p:not(.np-figure,.np-italic),ul,ol) {
+  letter-spacing:var(--np-tracking);
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote[data-np-print="1"] > blockquote:not(.callout):not(:has(> .callout)) {
+  border-inline-start:2px solid color-mix(in srgb,var(--np-red) 66%,transparent);
+  background-color:color-mix(in srgb,var(--np-page) 75%,white);
+  font-size:.94em;
+}
+.np-reader > .markdown-preview-view > .markdown-preview-sizer > .el-blockquote[data-np-print="2"] > blockquote:not(.callout):not(:has(> .callout)) {
+  background-color:color-mix(in srgb,var(--np-page) 47%,white);
+  border-block:1px dashed var(--np-shade);
+  letter-spacing:.012em;
+}
