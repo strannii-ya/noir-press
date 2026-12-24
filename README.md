@@ -15,7 +15,7 @@ Only the notes you choose get this treatment. Other notes keep their usual appea
 ## Write and read
 
 - **Live Preview** keeps a single column for typing, selecting text, folding sections and checking tasks. The file name stays off the sheet. Use the tab or file explorer to rename the note.
-- **Reading view** adds newspaper columns on wide screens, printed photographs and occasional handwritten or pencil marks. A narrow pane keeps one column.
+- **Reading view** adds newspaper columns on wide screens, printed photographs and occasional handwritten or pencil marks. A narrow pane keeps one column. Hold your phone upright and the paper reaches both edges of the screen, with the same side margins for text as in Obsidian’s regular Reading view.
 - **Source mode** keeps the standard Markdown editor. Choose Live Preview to write on paper.
 
 Noir Press follows your current view. It never switches modes for you.

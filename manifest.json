@@ -1,7 +1,7 @@
 {
   "id": "noir-press",
   "name": "Noir Press",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "minAppVersion": "1.15.1",
   "description": "Write and read selected notes as noir-style newspapers. Give each section its own typography and turn horizontal rules into torn paper edges. Keep your Markdown unchanged.",
   "author": "strannii-ya",

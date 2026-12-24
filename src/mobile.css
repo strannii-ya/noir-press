@@ -92,3 +92,15 @@
     padding:.3em .42em;
   }
 }
+
+/* Let the paper reach both sides of a portrait phone. Keep Obsidian's
+   reading margin inside the sheet so the text, cuts and folds stay aligned. */
+@media (orientation: portrait) {
+  .is-mobile.is-phone .np-reader > .markdown-preview-view {
+    padding-inline:0;
+  }
+  .is-mobile.is-phone .np-reader > .markdown-preview-view > .markdown-preview-sizer.markdown-preview-section {
+    --np-pad:max(var(--file-margins-x,var(--size-4-6,24px)),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+    max-width:none;
+  }
+}

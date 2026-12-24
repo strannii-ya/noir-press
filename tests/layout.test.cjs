@@ -6,6 +6,24 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const main = path.join(__dirname, "../main.js");
+const css = fs.readFileSync(path.join(__dirname, "../styles.css"), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "");
+
+test("Edge-to-edge paper only applies to the selected phone reader in portrait", () => {
+    const portrait = css.match(/@media\s*\(orientation:\s*portrait\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/);
+    assert.ok(portrait);
+    const rules = Array.from(portrait[1].matchAll(/([^{}]+)\{([^{}]+)\}/g));
+    const scope = ".is-mobile.is-phone .np-reader > .markdown-preview-view";
+    assert.deepEqual(rules.map(rule => rule[1].trim()), [
+        scope, scope + " > .markdown-preview-sizer.markdown-preview-section"
+    ]);
+    assert.match(rules[0][2], /padding-inline:\s*0;/);
+    assert.match(rules[1][2], /--np-pad:[^;]*var\(--file-margins-x\b/);
+    for (const side of ["left", "right"]) {
+        assert.ok(rules[1][2].includes("env(safe-area-inset-" + side));
+    }
+});
+
 const {columnSheet, bindColumns, markMaterial} = vm.runInNewContext(
     fs.readFileSync(main, "utf8") + "\n;({columnSheet, bindColumns, markMaterial})",
     {module:{}, require:() => ({Plugin:class {}, PluginSettingTab:class {}})},

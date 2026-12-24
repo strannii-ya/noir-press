@@ -21,5 +21,6 @@ The first command joins the JavaScript sources, checks the syntax and writes `ma
 3. Enable the newspaper layout on one note. Check that the other keeps its original appearance.
 4. In Live Preview, type a line under a heading, undo it and fold the section. Check that the next section keeps its typeface.
 5. In Reading view, resize the pane, then turn the newspaper layout off. Confirm the original Markdown, images, tasks and links are intact.
+6. On a portrait phone, compare the sides of a paragraph with the newspaper layout on and off. The text should line up, the paper and torn edges should span the pane, and folding controls should remain reachable. Rotate to landscape and check that the outer margins return.
 
 Describe the behavior you changed and which checks you ran in your pull request.
