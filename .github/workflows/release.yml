@@ -25,7 +25,11 @@ jobs:
           package-manager-cache: false
       - name: Rebuild, test and compare with the checked-in files
         run: |
+          npm ci --offline --ignore-scripts
+          mv main.js "$RUNNER_TEMP/expected.js"
           npm run build
+          cmp main.js "$RUNNER_TEMP/expected.js"
+          npm run build:css
           npm test
           git diff --exit-code -- main.js styles.css manifest.json
       - name: Attest the three files for Obsidian

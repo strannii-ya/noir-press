@@ -1,11 +1,5 @@
 "use strict";
 
-const { Plugin, MarkdownView, TFile, TFolder, Notice, PluginSettingTab, setTooltip } = require("obsidian");
-
-const defaults = { paper: "amber", columns: true, pictures: true };
-const onLabel = "Show as newspaper";
-const offLabel = "Remove newspaper layout";
-
 // BEGIN SECTION PLAN
 function inkHash(key) {
     let x = 2166136261;
@@ -369,28 +363,6 @@ function bindColumns(state, doc) {
     if (++layout.users === 1 && layout.sheet) doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, layout.sheet];
 }
 
-function readSettings(saved) {
-    const s = { ...defaults };
-    if (["amber", "midnight", "mono"].includes(saved?.paper)) s.paper = saved.paper;
-    for (const k of ["columns", "pictures"]) if (typeof saved?.[k] === "boolean") s[k] = saved[k];
-    return s;
-}
-
-function readSelection(saved) {
-    return new Set(Array.isArray(saved?.files) ? saved.files.filter(x => typeof x === "string" && /\.md$/i.test(x)) : []);
-}
-
-// Both file and folder operations must compare whole path components.
-function moveSelection(files, oldPath, newPath, folder) {
-    const next = new Set();
-    for (const path of files) {
-        if (folder ? path.startsWith(oldPath + "/") : path === oldPath) {
-            if (newPath && (folder || /\.md$/i.test(newPath))) next.add(newPath + path.slice(oldPath.length));
-        } else next.add(path);
-    }
-    return next;
-}
-
 // A CodeMirror extension supplies line attributes only. The Markdown, folds,
 // selection and editable widgets all stay in Obsidian's native editor.
 function pressEditorExtension(plugin) {
@@ -498,6 +470,34 @@ function pressEditorExtension(plugin) {
         return attrs;
     });
     return [lines, paper];
+}
+
+const { Plugin, MarkdownView, TFile, TFolder, Notice, PluginSettingTab, setTooltip } = require("obsidian");
+
+const defaults = { paper: "amber", columns: true, pictures: true };
+const onLabel = "Show as newspaper";
+const offLabel = "Remove newspaper layout";
+
+function readSettings(saved) {
+    const s = { ...defaults };
+    if (["amber", "midnight", "mono"].includes(saved?.paper)) s.paper = saved.paper;
+    for (const k of ["columns", "pictures"]) if (typeof saved?.[k] === "boolean") s[k] = saved[k];
+    return s;
+}
+
+function readSelection(saved) {
+    return new Set(Array.isArray(saved?.files) ? saved.files.filter(x => typeof x === "string" && /\.md$/i.test(x)) : []);
+}
+
+// Both file and folder operations must compare whole path components.
+function moveSelection(files, oldPath, newPath, folder) {
+    const next = new Set();
+    for (const path of files) {
+        if (folder ? path.startsWith(oldPath + "/") : path === oldPath) {
+            if (newPath && (folder || /\.md$/i.test(newPath))) next.add(newPath + path.slice(oldPath.length));
+        } else next.add(path);
+    }
+    return next;
 }
 
 class PressSettings extends PluginSettingTab {

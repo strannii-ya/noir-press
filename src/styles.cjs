@@ -64,4 +64,3 @@ const text=read("paper.css").toString().replace("GRAIN",texture().toString("base
     .replace("SIDEEDGE",read("torn-side.svg").toString("base64"));
 const detail = ["patina.css","materials.css","ink.css","photos.css","editor.css","mobile.css"].map(file=>read(file).toString()).join("\n");
 fs.writeFileSync(path.join(dir,'styles.css'), text+'\n'+detail+'\n'+faces.join('\n')+bodyFonts());
-fs.copyFileSync(path.join(__dirname,'main.js'),path.join(dir,'main.js'));

@@ -67,12 +67,15 @@ The plugin stores the paths of selected notes and display preferences in its own
 
 ## Development
 
-The source lives in `src/`. Building copies the unminified plugin and generates the stylesheet from local fonts, textures and CSS. No dependencies or network access are required. With Node.js 24, run the following commands from the repository root.
+Run `npm run build` to assemble the JavaScript in `src/` into a readable `main.js`. This step works without dependencies, fonts, textures or a previous build. The checked-in `styles.css` is ready to use. To regenerate the stylesheet from local assets and run the test suite, use Node.js 24.
 
 ```sh
-node src/build.cjs
-node --test tests/*.test.cjs
+npm run build
+npm run build:css
+npm test
 ```
+
+See the [contributing guide](./CONTRIBUTING.md) for a quick manual check.
 
 ## License
 
